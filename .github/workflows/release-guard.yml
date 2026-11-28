@@ -1,0 +1,23 @@
+# .github/workflows/release-guard.yml in a fleet repo: the local form, running the vendored
+# tools/release.py. Release versioning standard: JD2005L/ProjectWorkbench
+# standards/release-versioning/README.md
+name: release-guard
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  release-guard:
+    # Public repo: GitHub-hosted (self-hosted runners must not run code from fork PRs).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release guard
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/release.py guard --base "$BASE_SHA" --head "$HEAD_SHA"
